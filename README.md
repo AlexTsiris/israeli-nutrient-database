@@ -5,7 +5,9 @@ Course project for **Advanced Topics in Machine Learning / Data Mining (2026)**,
 This project uses the Israeli National Nutrient Database from the Ministry of Health.
 The goal is to build a full classification pipeline and an unsupervised analysis on this data.
 
-> **Team:** _TODO: add the full names of all team members here._
+> **Team:** Alexander Tsiris, Shoval Avraham
+>
+> **Project proposal:** [docs/project_proposal.pdf](docs/project_proposal.pdf)
 
 ---
 
@@ -89,9 +91,15 @@ All files are saved in `utf-8-sig` encoding, so Hebrew text opens correctly in E
 ├── code/           # scripts and notebooks
 ├── figures/        # plots for the report
 ├── outputs/        # results, tables, model metrics
-├── docs/           # proposal and final write-up
+├── docs/           # proposal, final write-up, course references
 └── requirements.txt
 ```
+
+## Course references
+
+Every step in the code has a comment like `# Ref: R-PCA`.
+The file [docs/course_references.md](docs/course_references.md) maps each of these IDs
+to the lecture slide or the notebook cell from the course that teaches this step.
 
 ## Planned work
 
