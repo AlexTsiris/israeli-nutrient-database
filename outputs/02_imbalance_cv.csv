@@ -1,0 +1,14 @@
+model,method,macro_f1_mean,macro_f1_std,balanced_acc_mean,accuracy_mean
+Logistic Regression,none,0.85,0.02,0.839,0.871
+Logistic Regression,class_weight,0.83,0.023,0.872,0.857
+Logistic Regression,smote,0.839,0.02,0.868,0.865
+Random Forest,none,0.891,0.019,0.874,0.913
+Random Forest,class_weight,0.886,0.018,0.885,0.907
+Random Forest,smote,0.903,0.009,0.902,0.919
+KNN,none,0.857,0.028,0.842,0.886
+KNN,smote,0.865,0.017,0.889,0.886
+SVM,none,0.874,0.019,0.856,0.897
+SVM,class_weight,0.863,0.013,0.879,0.886
+SVM,smote,0.871,0.018,0.877,0.89
+Gradient Boosting,none,0.883,0.015,0.869,0.906
+Gradient Boosting,smote,0.886,0.012,0.886,0.902
