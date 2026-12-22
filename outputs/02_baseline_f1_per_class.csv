@@ -1,0 +1,10 @@
+,Logistic Regression,Random Forest,KNN,SVM,Gradient Boosting,train_count
+Milk & dairy,0.795,0.912,0.875,0.844,0.906,369
+"Meat, poultry & fish",0.957,0.977,0.957,0.967,0.972,669
+Eggs,0.794,0.839,0.746,0.78,0.776,35
+Legumes & nuts,0.681,0.833,0.77,0.724,0.857,205
+Grains & baked goods,0.874,0.919,0.895,0.883,0.905,765
+Fruit,0.761,0.878,0.815,0.799,0.872,225
+Vegetables,0.832,0.909,0.877,0.857,0.903,649
+Fats & oils,0.845,0.906,0.893,0.86,0.915,62
+"Sweets, drinks & other",0.532,0.85,0.779,0.734,0.832,291
