@@ -1,0 +1,6 @@
+model,cv_macro_f1,test_macro_f1,test_balanced_acc,test_accuracy,test_minus_cv
+Random Forest,0.907,0.922,0.92,0.924,0.015
+Gradient Boosting,0.903,0.917,0.92,0.927,0.014
+SVM,0.896,0.918,0.911,0.921,0.022
+KNN,0.891,0.902,0.904,0.912,0.011
+Logistic Regression,0.851,0.854,0.857,0.881,0.003
