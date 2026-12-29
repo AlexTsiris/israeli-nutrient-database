@@ -62,7 +62,7 @@ The 9 main groups are:
 | 6 | Fruit | 299 |
 | 7 | Vegetables | 882 |
 | 8 | Fats and oils | 87 |
-| 9 | Drinks and other | 533 |
+| 9 | Sweets, drinks and other | 533 |
 
 The classes are **not balanced**. The smallest group has 45 rows and the largest has 1,064.
 At the 50-class level the imbalance is much stronger. This makes the data a good example
@@ -77,7 +77,7 @@ The open CKAN API was used instead. It needs no login:
 https://data.gov.il/api/3/action/datastore_search?resource_id=<RESOURCE_ID>&limit=1000&offset=<N>
 ```
 
-The API returns 1,000 rows per request, so the script asks for pages until all rows are read.
+The API returns 1,000 rows per request, so the rows were read page by page until all rows were read.
 The resource id of the main file is `c3cb0630-0650-46c1-a068-82d575c094b2`.
 
 All files are saved in `utf-8-sig` encoding, so Hebrew text opens correctly in Excel.
@@ -87,36 +87,79 @@ All files are saved in `utf-8-sig` encoding, so Hebrew text opens correctly in E
 ```
 .
 ├── data/
-│   └── raw/        # original data from data.gov.il (not changed)
-├── code/           # scripts and notebooks
+│   ├── raw/        # original data from data.gov.il (not changed)
+│   └── processed/  # clean table, created by notebook 01 (not tracked by git)
+├── code/           # the three notebooks
 ├── figures/        # plots for the report
 ├── outputs/        # results, tables, model metrics
-├── docs/           # proposal, final write-up, course references
+├── docs/           # proposal, course references
 └── requirements.txt
 ```
 
+The file names in `figures/` and `outputs/` start with the number of the notebook that creates them.
+
 ## Course references
 
-Every step in the code has a comment like `# Ref: R-PCA`.
+Every step in the notebooks has a reference like `Ref: R-PCA` in its description.
 The file [docs/course_references.md](docs/course_references.md) maps each of these IDs
 to the lecture slide or the notebook cell from the course that teaches this step.
 
-## Planned work
+## Notebooks
 
-**Part 1 — Classification pipeline.** Predict the food group from the nutrient values.
-We will train and compare at least 5 models, and we will test methods for imbalanced data.
+The text in the notebooks is in Hebrew. Each stage ends with a short summary of its results.
 
-**Part 2 — Unsupervised analysis.** We will compare at least 3 clustering models on the same
-data. Then we will check how close the clusters are to the real food groups.
+| Notebook | Stages | What it does | Run time |
+|---|---|---|---|
+| [code/01_eda_preprocessing.ipynb](code/01_eda_preprocessing.ipynb) | 1–2 | Data exploration (EDA) and cleaning. Saves `data/processed/nutrients_clean.csv` | < 1 min |
+| [code/02_classification.ipynb](code/02_classification.ipynb) | 3–8 | Classification of the 9 food groups with 5 models, plus an extra experiment with the subgroups | ~ 9 min |
+| [code/03_clustering.ipynb](code/03_clustering.ipynb) | 9–11 | Clustering with K-Means, Agglomerative and DBSCAN, and comparison with the food groups | ~ 1.5 min |
 
-**Optional.** The recipe file makes it possible to build a simple recommendation system,
-for example to suggest a replacement for an ingredient with a similar nutrient profile.
-
-## Setup
+## How to run
 
 ```bash
 pip install -r requirements.txt
+cd code
+jupyter notebook
 ```
+
+Run the notebooks **in order**: notebooks 02 and 03 read the clean table that notebook 01 creates.
+All random steps use `RANDOM_STATE = 42`, so the results are the same in every run.
+The main parameters of each stage are in one cell at the start of the stage, so they are easy to change.
+
+## Main results
+
+**Data cleaning.** 4,624 foods → **4,088 foods** with **24 nutrient features** (columns with less than 10% missing values).
+Removed: 116 food-frequency questionnaire (FFQ) items that copy other foods, 347 rows that miss more than half of the features, and 73 duplicates.
+
+**Classification (9 food groups).** Pipeline: median imputation → `log(1 + x)` → standardization → model.
+Hyperparameters were chosen with `GridSearchCV` and stratified 5-fold cross-validation on the training set (80%).
+
+| Model | Imbalance method | CV Macro-F1 | Test Macro-F1 |
+|---|---|---|---|
+| **Random Forest** (final model) | SMOTE | 0.907 | **0.922** |
+| Gradient Boosting | SMOTE | 0.903 | 0.917 |
+| SVM | none | 0.896 | 0.918 |
+| KNN | SMOTE | 0.891 | 0.902 |
+| Logistic Regression | none | 0.851 | 0.854 |
+
+- The log transform helps the linear and distance-based models a lot; PCA makes all models worse.
+- `class_weight="balanced"` and SMOTE raise balanced accuracy, but change Macro-F1 only a little.
+- The most important features are carbohydrates, cholesterol, protein, calcium and sodium.
+- Many errors are foods whose group in the database is based on the type of food and not on its nutrients
+  (for example, beef moussaka is listed under vegetables).
+- With 40 subgroups instead of 9 groups, the best test Macro-F1 drops to 0.825 (Random Forest).
+
+**Clustering.** Pipeline: median imputation → `log(1 + x)` → standardization → PCA (85% of the variance, 9 components).
+
+| Method | Clusters | Silhouette | ARI vs. food groups |
+|---|---|---|---|
+| **K-Means** | 5 | 0.265 | **0.373** |
+| Agglomerative (ward) | 3 | 0.230 | 0.146 |
+| DBSCAN | 2 + 3.3% noise | 0.470 | 0.008 |
+
+- The clusters follow the **nutritional type** of a food (high protein, watery, dry and energy-dense, ...),
+  not the food group. For example, the high-protein cluster holds meat, but also most eggs and a third of the dairy.
+- DBSCAN finds one very large cluster: the foods form a continuum and not well separated groups.
 
 ## Note on generative AI
 
