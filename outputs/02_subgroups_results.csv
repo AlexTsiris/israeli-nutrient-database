@@ -1,0 +1,5 @@
+model,cv_macro_f1,cv_macro_f1_std,test_macro_f1,test_balanced_acc,test_accuracy,groups_9_test_macro_f1
+Random Forest,0.758,0.019,0.825,0.822,0.855,0.922
+SVM,0.735,0.018,0.794,0.778,0.822,0.918
+KNN,0.727,0.016,0.788,0.813,0.806,0.902
+Logistic Regression,0.663,0.015,0.701,0.686,0.753,0.854
